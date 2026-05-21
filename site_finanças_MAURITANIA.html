@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças Pro - Dashboard</title>
+    <!-- Chart.js para os Gráficos estilo Power BI -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+
+    <style>
+        :root {
+            --bg-principal: #0b0c10;
+            --bg-card: rgba(22, 24, 30, 0.7);
+            --bg-sidebar: rgba(15, 17, 23, 0.85);
+            --roxo-neon: #9d4edd;
+            --roxo-neon-glow: rgba(157, 78, 221, 0.4);
+            --verde-esmeralda: #00e676;
+            --vermelho-neon: #ff1744;
+            --texto-principal: #f8f9fa;
+            --texto-secundario: #94a3b8;
+            --borda-vidro: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-principal);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- LAYOUT PRINCIPAL (ESTILO POWER BI) --- */
+        
+        /* Sidebar / Navegador de Pastas */
+        aside {
+            width: 280px;
+            background: var(--bg-sidebar);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--borda-vidro);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--texto-principal);
+            padding-left: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--roxo-neon);
+            text-shadow: 0 0 10px var(--roxo-neon-glow);
+        }
+
+        .pastas-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .pasta-mae {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--texto-secundario);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+            margin-bottom: 0.25rem;
+            padding-left: 0.5rem;
+        }
+
+        .item-navegacao {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.75rem 1rem;
+            color: var(--texto-secundario);
+            text-decoration: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .item-navegacao:hover {
+            color: var(--texto-principal);
+            background: rgba(255, 255, 255, 0.03);
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.02);
+        }
+
+        .item-navegacao.ativo {
+            color: var(--texto-principal);
+            background: rgba(157, 78, 221, 0.15);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            box-shadow: 0 0 15px var(--roxo-neon-glow);
+        }
+
+        .subpastas {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-left: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        /* Custom Scrollbar estilo premium */
+        .subpastas::-webkit-scrollbar {
+            width: 4px;
+        }
+        .subpastas::-webkit-scrollbar-thumb {
+            background: var(--borda-vidro);
+            border-radius: 4px;
+        }
+
+        /* Painel de Conteúdo */
+        main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .aba-conteudo {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .aba-conteudo.ativa {
+            display: block;
+        }
+
+        header {
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        /* --- CARDS & ESTILO VIDRO (GLASSMORPHISM) --- */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--borda-vidro);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.03), transparent);
+            transform: translateX(-100%);
+            transition: 0.5s;
+        }
+
+        .card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .card-titulo {
+            font-size: 0.85rem;
+            color: var(--texto-secundario);
+            font-weight: 600;
+        }
+
+        .card-valor {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .card-valor.entrada { color: var(--verde-esmeralda); }
+        .card-valor.saida { color: var(--vermelho-neon); }
+
+        /* Seção de Gráficos e Formulários */
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-dashboard { grid-template-columns: 1fr; }
+        }
+
+        /* Formulários e Componentes Modernos */
+        .form-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--texto-secundario);
+            font-weight: 500;
+        }
+
+        input, select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--borda-vidro);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: var(--texto-principal);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--roxo-neon);
+            box-shadow: 0 0 10px var(--roxo-neon-glow);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--roxo-neon), #7b2cbf);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            box-shadow: 0 0 20px var(--roxo-neon-glow);
+            transform: translateY(-2px);
+        }
+
+        /* --- TABELA DE TRANSAÇÕES PREMIUM --- */
+        .container-tabela {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--borda-vidro);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--texto-secundario);
+            font-weight: 600;
+            border-bottom: 1px solid var(--borda-vidro);
+        }
+
+        tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            transition: background 0.3s;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .status-entrada { color: var(--verde-esmeralda); font-weight: 600; }
+        .status-saida { color: var(--vermelho-neon); font-weight: 600; }
+
+        /* Lista de Categorias Dinâmicas */
+        .lista-categorias-gerenciar {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tag-categoria {
+            background: rgba(157, 78, 221, 0.1);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* --- ANIMAÇÕES --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animar-surgimento {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR: SISTEMA DE PASTAS / ABAS ESTILO POWER BI -->
+    <aside>
+        <div class="logo">
+            <span class="material-symbols-rounded">query_stats</span>
+            FINANÇAS PRO
+        </div>
+
+        <div class="pastas-container">
+            <!-- PASTA MÃE: VISÃO GERAL -->
+            <div class="pasta-mae">Visão Geral</div>
+            <div class="item-navegacao ativo" onclick="navegarAba('visao-geral', this)">
+                <span class="material-symbols-rounded">dashboard</span>
+                Dashboard Geral
+            </div>
+
+            <!-- PASTA MÃE: MESES -->
+            <div class="pasta-mae">Meses</div>
+            <div class="subpastas" id="subpastas-meses">
+                <!-- Injetado via JS para controle analítico -->
+            </div>
+
+            <!-- PASTA MÃE: CATEGORIAS -->
+            <div class="pasta-mae">Categorias</div>
+            <div class="item-navegacao" onclick="navegarAba('gerenciar-categorias', this)">
+                <span class="material-symbols-rounded">category</span>
+                Gerenciar Categorias
+            </div>
+        </div>
+    </aside>
+
+    <!-- PAINEL DE CONTEÚDO PRINCIPAL -->
+    <main>
+
+        <!-- ================= ABA: VISÃO GERAL ================= -->
+        <div id="visao-geral" class="aba-conteudo ativa">
+            <header>
+                <h1 id="titulo-dashboard">Dashboard Consolidado</h1>
+                <p style="color: var(--texto-secundario); font-size: 0.9rem;">Dados agregados de todas as transações</p>
+            </header>
+
+            <!-- CARDS DE INFORMAÇÃO COMPACTA -->
+            <div class="grid-cards">
+                <div class="card">
+                    <span class="card-titulo">Entradas Totais</span>
+                    <span class="card-valor entrada" id="card-entradas">R$ 0,00</span>
+                </div>
+                <div class="card">
+                    <span class="card-titulo">Saídas Totais</span>
+                    <span class="card-valor saida" id="card-saidas">R$ 0,00</span>
+                </div>
+                <div class="card">
+                    <span class="card-titulo">Saldo Líquido</span>
+                    <span class="card-valor" id="card-saldo">R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="grid-dashboard">
+                <!-- Gráfico Analítico (Power BI Style) -->
+                <div class="card" style="min-height: 300px;">
+                    <span class="card-titulo">Análise Volumétrica Mensal</span>
+                    <canvas id="graficoMensal"></canvas>
+                </div>
+
+                <!-- Formulário de Nova Transação -->
+                <div class="card">
+                    <span class="card-titulo">Nova Transação</span>
+                    <form id="form-transacao" onsubmit="salvarTransacao(event)">
+                        <div class="form-grupo">
+                            <label>Descrição</label>
+                            <input type="text" id="tx-nome" placeholder="Ex: Salário, Aluguel" required>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Valor (R$)</label>
+                            <input type="number" id="tx-valor" step="0.01" placeholder="0.00" required>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Tipo</label>
+                            <select id="tx-tipo">
+                                <option value="Entrada">Entrada (+)</option>
+                                <option value="Saída">Saída (-)</option>
+                            </select>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Mês de Competência</label>
+                            <select id="tx-mes"></select>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Categoria</label>
+                            <select id="tx-categoria"></select>
+                        </div>
+                        <button type="submit">
+                            <span class="material-symbols-rounded">add_actuals</span> Salvar Lançamento
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela Dinâmica -->
+            <div class="container-tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Mês</th>
+                            <th>Categoria</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-transacoes">
+                        <!-- Transações entram aqui com animação -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= ABA: GERENCIAR CATEGORIAS ================= -->
+        <div id="gerenciar-categorias" class="aba-conteudo">
+            <header>
+                <h1>Estrutura de Categorias</h1>
+                <p style="color: var(--texto-secundario); font-size: 0.9rem;">Customização do plano de contas do banco de dados</p>
+            </header>
+            
+            <div class="card" style="max-width: 600px; margin-bottom: 2rem;">
+                <span class="card-titulo">Criar Nova Subpasta de Categoria</span>
+                <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                    <input type="text" id="nova-cat-nome" placeholder="Nome da Categoria" style="flex: 1;">
+                    <button onclick="adicionarNovaCategoria()">Criar Categoria</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="card-titulo">Pastas Ativas em "Categorias"</span>
+                <div class="lista-categorias-gerenciar" id="container-lista-categorias">
+                    <!-- Categorias dinâmicas aparecem aqui -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- LÓGICA CORE (JAVASCRIPT) -->
+    <script>
+        // --- BANCO DE DADOS EM MEMÓRIA (MOCK DATA COMPACTO) ---
+        const mesesDoAno = [
+            "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", 
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+        ];
+        
+        let categoriasAtivas = ["Moradia", "Aluguel", "Conta Água", "Internet", "Conta de Luz"];
+        
+        let transacoes = [
+            { nome: "Salário Inicial", valor: 5500.00, tipo: "Entrada", mes: "Janeiro", categoria: "Moradia" },
+            { nome: "Aluguel do Mês", valor: 1200.00, tipo: "Saída", mes: "Janeiro", categoria: "Aluguel" },
+            { nome: "Conta de Energia", valor: 250.00, tipo: "Saída", mes: "Fevereiro", categoria: "Conta de Luz" }
+        ];
+
+        let filtroMesAtual = "Geral"; // Controle de Contexto do Power BI
+        let chartInstance = null; // Instância Global do Gráfico
+
+        // --- INICIALIZADOR DA APLICAÇÃO ---
+        window.onload = function() {
+            renderizarMenuMeses();
+            atualizarSelectsFormulario();
+            renderizarListaCategoriasConfig();
+            processarDadosETelas();
+        };
+
+        // --- RENDERIZADORES DE UI ---
+        function renderizarMenuMeses() {
+            const container = document.getElementById('subpastas-meses');
+            container.innerHTML = '';
+            mesesDoAno.forEach(mes => {
+                container.innerHTML += `
+                    <div class="item-navegacao" onclick="filtrarPorMes('${mes}', this)">
+                        <span class="material-symbols-rounded" style="font-size:1.1rem;">folder</span>
+                        ${mes}
+                    </div>`;
+            });
+        }
+
+        function atualizarSelectsFormulario() {
+            const selectMes = document.getElementById('tx-mes');
+            const selectCat = document.getElementById('tx-categoria');
+            
+            selectMes.innerHTML = mesesDoAno.map(m => `<option value="${m}">${m}</option>`).join('');
+            selectCat.innerHTML = categoriasAtivas.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function renderizarListaCategoriasConfig() {
+            const container = document.getElementById('container-lista-categorias');
+            container.innerHTML = categoriasAtivas.map(c => `
+                <div class="tag-categoria">
+                    <span style="color:var(--roxo-neon);">#</span> ${c}
+                </div>
+            `).join('');
+        }
+
+        // --- MOTOR DE NAVEGAÇÃO E FILTROS (ESTILO POWER BI) ---
+        function navegarAba(idAba, elementoBotao) {
+            document.querySelectorAll('.aba-conteudo').forEach(aba => aba.classList.remove('ativa'));
+            document.querySelectorAll('.item-navegacao').forEach(item => item.classList.remove('ativo'));
+            
+            document.getElementById(idAba).classList.add('ativa');
+            elementoBotao.classList.add('ativo');
+
+            if(idAba === 'visao-geral') {
+                filtroMesAtual = "Geral";
+                document.getElementById('titulo-dashboard').innerText = "Dashboard Consolidado";
+                processarDadosETelas();
+            }
+        }
+
+        function filtrarPorMes(mes, elementoBotao) {
+            // Garante que estamos na visualização do Dashboard Geral aplicando o filtro
+            document.querySelectorAll('.aba-conteudo').forEach(aba => aba.classList.remove('ativa'));
+            document.getElementById('visao-geral').classList.add('ativa');
+
+            document.querySelectorAll('.item-navegacao').forEach(item => item.classList.remove('ativo'));
+            elementoBotao.classList.add('ativo');
+
+            filtroMesAtual = mes;
+            document.getElementById('titulo-dashboard').innerText = `Dashboard Analítico: ${mes}`;
+            processarDadosETelas();
+        }
+
+        // --- CORE PROCESSAMENTO FINANCEIRO ---
+        function processarDadosETelas() {
+            // Aplicar Filtro Relacional
+            const transacoesFiltradas = transacoes.filter(t => filtroMesAtual === "Geral" || t.mes === filtroMesAtual);
+
+            // Cálculos Métricos
+            let totalEntradas = 0;
+            let totalSaidas = 0;
+
+            transacoesFiltradas.forEach(t => {
+                if(t.tipo === "Entrada") totalEntradas += t.valor;
+                else totalSaidas += t.valor;
+            });
+
+            let saldoLiquido = totalEntradas - totalSaidas;
+
+            // Atualização de UI Cards
+            document.getElementById('card-entradas').innerText = formatarMoeda(totalEntradas);
+            document.getElementById('card-saidas').innerText = formatarMoeda(totalSaidas);
+            
+            const cardSaldo = document.getElementById('card-saldo');
+            cardSaldo.innerText = formatarMoeda(saldoLiquido);
+            cardSaldo.style.color = saldoLiquido >= 0 ? 'var(--verde-esmeralda)' : 'var(--vermelho-neon)';
+
+            // Renderizar Tabela com animações controladas
+            const tabelaCorpo = document.getElementById('corpo-tabela-transacoes');
+            tabelaCorpo.innerHTML = '';
+            
+            transacoesFiltradas.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = 'animar-surgimento';
+                tr.innerHTML = `
+                    <td>${t.nome}</td>
+                    <td><span style="color:var(--texto-secundario); font-size:0.85rem;">${t.mes}</span></td>
+                    <td><span style="background:rgba(255,255,255,0.05); padding:4px 8px; border-radius:6px; font-size:0.8rem;">${t.categoria}</span></td>
+                    <td class="${t.tipo === 'Entrada' ? 'status-entrada' : 'status-saida'}">${t.tipo}</td>
+                    <td class="${t.tipo === 'Entrada' ? 'status-entrada' : 'status-saida'}">${formatarMoeda(t.valor)}</td>
+                `;
+                tabelaCorpo.appendChild(tr);
+            });
+
+            inicializarGraficoDoDashboard();
+        }
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // --- PROCESSAMENTO DE INPUTS / FORMULÁRIO ---
+        function salvarTransacao(e) {
+            e.preventDefault();
+
+            const novaTransacao = {
+                nome: document.getElementById('tx-nome').value,
+                valor: parseFloat(document.getElementById('tx-valor').value),
+                tipo: document.getElementById('tx-tipo').value,
+                mes: document.getElementById('tx-mes').value,
+                categoria: document.getElementById('tx-categoria').value
+            };
+
+            transacoes.push(novaTransacao);
+            
+            // Feedback visual e Reset
+            document.getElementById('form-transacao').reset();
+            atualizarSelectsFormulario(); // Preserva estados de listas
+            processarDadosETelas();
+        }
+
+        function adicionarNovaCategoria() {
+            const input = document.getElementById('nova-cat-nome');
+            const valor = input.value.trim();
+
+            if (valor && !categoriasAtivas.includes(valor)) {
+                categoriasAtivas.push(valor);
+                input.value = '';
+                atualizarSelectsFormulario();
+                renderizarListaCategoriasConfig();
+                alert(`Subpasta de categoria "${valor}" criada com sucesso!`);
+            }
+        }
+
+        // --- SISTEMA DE GRÁFICOS (POWER BI LAYOUT) ---
+        function inicializarGraficoDoDashboard() {
+            const ctx = document.getElementById('graficoMensal').getContext('2d');
+            
+            // Preparar dados para o gráfico baseado em meses
+            const datasetEntradas = mesesDoAno.map(mes => {
+                return transacoes.filter(t => t.mes === mes && t.tipo === "Entrada").reduce((acc, cur) => acc + cur.valor, 0);
+            });
+
+            const datasetSaidas = mesesDoAno.map(mes => {
+                return transacoes.filter(t => t.mes === mes && t.tipo === "Saída").reduce((acc, cur) => acc + cur.valor, 0);
+            });
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: mesesDoAno,
+                    datasets: [
+                        {
+                            label: 'Entradas (R$)',
+                            data: datasetEntradas,
+                            backgroundColor: 'rgba(0, 230, 118, 0.65)',
+                            borderColor: varColor('--verde-esmeralda'),
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Saídas (R$)',
+                            data: datasetSaidas,
+                            backgroundColor: 'rgba(157, 78, 221, 0.65)',
+                            borderColor: varColor('--roxo-neon'),
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#f8f9fa', font: { family: 'Plus Jakarta Sans' } } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
+
+        // Auxiliar para ler variáveis CSS via JS
+        function varColor(name) {
+            return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        }
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças Pro - Dashboard</title>
+    <!-- Chart.js para os Gráficos estilo Power BI -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+
+    <style>
+        :root {
+            --bg-principal: #0b0c10;
+            --bg-card: rgba(22, 24, 30, 0.7);
+            --bg-sidebar: rgba(15, 17, 23, 0.85);
+            --roxo-neon: #9d4edd;
+            --roxo-neon-glow: rgba(157, 78, 221, 0.4);
+            --verde-esmeralda: #00e676;
+            --vermelho-neon: #ff1744;
+            --texto-principal: #f8f9fa;
+            --texto-secundario: #94a3b8;
+            --borda-vidro: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-principal);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- LAYOUT PRINCIPAL (ESTILO POWER BI) --- */
+        
+        /* Sidebar / Navegador de Pastas */
+        aside {
+            width: 280px;
+            background: var(--bg-sidebar);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--borda-vidro);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--texto-principal);
+            padding-left: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--roxo-neon);
+            text-shadow: 0 0 10px var(--roxo-neon-glow);
+        }
+
+        .pastas-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .pasta-mae {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--texto-secundario);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+            margin-bottom: 0.25rem;
+            padding-left: 0.5rem;
+        }
+
+        .item-navegacao {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.75rem 1rem;
+            color: var(--texto-secundario);
+            text-decoration: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .item-navegacao:hover {
+            color: var(--texto-principal);
+            background: rgba(255, 255, 255, 0.03);
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.02);
+        }
+
+        .item-navegacao.ativo {
+            color: var(--texto-principal);
+            background: rgba(157, 78, 221, 0.15);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            box-shadow: 0 0 15px var(--roxo-neon-glow);
+        }
+
+        .subpastas {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-left: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        /* Custom Scrollbar estilo premium */
+        .subpastas::-webkit-scrollbar {
+            width: 4px;
+        }
+        .subpastas::-webkit-scrollbar-thumb {
+            background: var(--borda-vidro);
+            border-radius: 4px;
+        }
+
+        /* Painel de Conteúdo */
+        main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .aba-conteudo {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .aba-conteudo.ativa {
+            display: block;
+        }
+
+        header {
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        /* --- CARDS & ESTILO VIDRO (GLASSMORPHISM) --- */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--borda-vidro);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.03), transparent);
+            transform: translateX(-100%);
+            transition: 0.5s;
+        }
+
+        .card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .card-titulo {
+            font-size: 0.85rem;
+            color: var(--texto-secundario);
+            font-weight: 600;
+        }
+
+        .card-valor {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .card-valor.entrada { color: var(--verde-esmeralda); }
+        .card-valor.saida { color: var(--vermelho-neon); }
+
+        /* Seção de Gráficos e Formulários */
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-dashboard { grid-template-columns: 1fr; }
+        }
+
+        /* Formulários e Componentes Modernos */
+        .form-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--texto-secundario);
+            font-weight: 500;
+        }
+
+        input, select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--borda-vidro);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: var(--texto-principal);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--roxo-neon);
+            box-shadow: 0 0 10px var(--roxo-neon-glow);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--roxo-neon), #7b2cbf);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            box-shadow: 0 0 20px var(--roxo-neon-glow);
+            transform: translateY(-2px);
+        }
+
+        /* --- TABELA DE TRANSAÇÕES PREMIUM --- */
+        .container-tabela {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--borda-vidro);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--texto-secundario);
+            font-weight: 600;
+            border-bottom: 1px solid var(--borda-vidro);
+        }
+
+        tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            transition: background 0.3s;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .status-entrada { color: var(--verde-esmeralda); font-weight: 600; }
+        .status-saida { color: var(--vermelho-neon); font-weight: 600; }
+
+        /* Lista de Categorias Dinâmicas */
+        .lista-categorias-gerenciar {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tag-categoria {
+            background: rgba(157, 78, 221, 0.1);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* --- ANIMAÇÕES --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animar-surgimento {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR: SISTEMA DE PASTAS / ABAS ESTILO POWER BI -->
+    <aside>
+        <div class="logo">
+            <span class="material-symbols-rounded">query_stats</span>
+            FINANÇAS PRO
+        </div>
+
+        <div class="pastas-container">
+            <!-- PASTA MÃE: VISÃO GERAL -->
+            <div class="pasta-mae">Visão Geral</div>
+            <div class="item-navegacao ativo" onclick="navegarAba('visao-geral', this)">
+                <span class="material-symbols-rounded">dashboard</span>
+                Dashboard Geral
+            </div>
+
+            <!-- PASTA MÃE: MESES -->
+            <div class="pasta-mae">Meses</div>
+            <div class="subpastas" id="subpastas-meses">
+                <!-- Injetado via JS para controle analítico -->
+            </div>
+
+            <!-- PASTA MÃE: CATEGORIAS -->
+            <div class="pasta-mae">Categorias</div>
+            <div class="item-navegacao" onclick="navegarAba('gerenciar-categorias', this)">
+                <span class="material-symbols-rounded">category</span>
+                Gerenciar Categorias
+            </div>
+        </div>
+    </aside>
+
+    <!-- PAINEL DE CONTEÚDO PRINCIPAL -->
+    <main>
+
+        <!-- ================= ABA: VISÃO GERAL ================= -->
+        <div id="visao-geral" class="aba-conteudo ativa">
+            <header>
+                <h1 id="titulo-dashboard">Dashboard Consolidado</h1>
+                <p style="color: var(--texto-secundario); font-size: 0.9rem;">Dados agregados de todas as transações</p>
+            </header>
+
+            <!-- CARDS DE INFORMAÇÃO COMPACTA -->
+            <div class="grid-cards">
+                <div class="card">
+                    <span class="card-titulo">Entradas Totais</span>
+                    <span class="card-valor entrada" id="card-entradas">R$ 0,00</span>
+                </div>
+                <div class="card">
+                    <span class="card-titulo">Saídas Totais</span>
+                    <span class="card-valor saida" id="card-saidas">R$ 0,00</span>
+                </div>
+                <div class="card">
+                    <span class="card-titulo">Saldo Líquido</span>
+                    <span class="card-valor" id="card-saldo">R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="grid-dashboard">
+                <!-- Gráfico Analítico (Power BI Style) -->
+                <div class="card" style="min-height: 300px;">
+                    <span class="card-titulo">Análise Volumétrica Mensal</span>
+                    <canvas id="graficoMensal"></canvas>
+                </div>
+
+                <!-- Formulário de Nova Transação -->
+                <div class="card">
+                    <span class="card-titulo">Nova Transação</span>
+                    <form id="form-transacao" onsubmit="salvarTransacao(event)">
+                        <div class="form-grupo">
+                            <label>Descrição</label>
+                            <input type="text" id="tx-nome" placeholder="Ex: Salário, Aluguel" required>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Valor (R$)</label>
+                            <input type="number" id="tx-valor" step="0.01" placeholder="0.00" required>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Tipo</label>
+                            <select id="tx-tipo">
+                                <option value="Entrada">Entrada (+)</option>
+                                <option value="Saída">Saída (-)</option>
+                            </select>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Mês de Competência</label>
+                            <select id="tx-mes"></select>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Categoria</label>
+                            <select id="tx-categoria"></select>
+                        </div>
+                        <button type="submit">
+                            <span class="material-symbols-rounded">add_actuals</span> Salvar Lançamento
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela Dinâmica -->
+            <div class="container-tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Mês</th>
+                            <th>Categoria</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-transacoes">
+                        <!-- Transações entram aqui com animação -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= ABA: GERENCIAR CATEGORIAS ================= -->
+        <div id="gerenciar-categorias" class="aba-conteudo">
+            <header>
+                <h1>Estrutura de Categorias</h1>
+                <p style="color: var(--texto-secundario); font-size: 0.9rem;">Customização do plano de contas do banco de dados</p>
+            </header>
+            
+            <div class="card" style="max-width: 600px; margin-bottom: 2rem;">
+                <span class="card-titulo">Criar Nova Subpasta de Categoria</span>
+                <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                    <input type="text" id="nova-cat-nome" placeholder="Nome da Categoria" style="flex: 1;">
+                    <button onclick="adicionarNovaCategoria()">Criar Categoria</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="card-titulo">Pastas Ativas em "Categorias"</span>
+                <div class="lista-categorias-gerenciar" id="container-lista-categorias">
+                    <!-- Categorias dinâmicas aparecem aqui -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- LÓGICA CORE (JAVASCRIPT) -->
+    <script>
+        // --- BANCO DE DADOS EM MEMÓRIA (MOCK DATA COMPACTO) ---
+        const mesesDoAno = [
+            "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", 
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+        ];
+        
+        let categoriasAtivas = ["Moradia", "Aluguel", "Conta Água", "Internet", "Conta de Luz"];
+        
+        let transacoes = [
+            { nome: "Salário Inicial", valor: 5500.00, tipo: "Entrada", mes: "Janeiro", categoria: "Moradia" },
+            { nome: "Aluguel do Mês", valor: 1200.00, tipo: "Saída", mes: "Janeiro", categoria: "Aluguel" },
+            { nome: "Conta de Energia", valor: 250.00, tipo: "Saída", mes: "Fevereiro", categoria: "Conta de Luz" }
+        ];
+
+        let filtroMesAtual = "Geral"; // Controle de Contexto do Power BI
+        let chartInstance = null; // Instância Global do Gráfico
+
+        // --- INICIALIZADOR DA APLICAÇÃO ---
+        window.onload = function() {
+            renderizarMenuMeses();
+            atualizarSelectsFormulario();
+            renderizarListaCategoriasConfig();
+            processarDadosETelas();
+        };
+
+        // --- RENDERIZADORES DE UI ---
+        function renderizarMenuMeses() {
+            const container = document.getElementById('subpastas-meses');
+            container.innerHTML = '';
+            mesesDoAno.forEach(mes => {
+                container.innerHTML += `
+                    <div class="item-navegacao" onclick="filtrarPorMes('${mes}', this)">
+                        <span class="material-symbols-rounded" style="font-size:1.1rem;">folder</span>
+                        ${mes}
+                    </div>`;
+            });
+        }
+
+        function atualizarSelectsFormulario() {
+            const selectMes = document.getElementById('tx-mes');
+            const selectCat = document.getElementById('tx-categoria');
+            
+            selectMes.innerHTML = mesesDoAno.map(m => `<option value="${m}">${m}</option>`).join('');
+            selectCat.innerHTML = categoriasAtivas.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function renderizarListaCategoriasConfig() {
+            const container = document.getElementById('container-lista-categorias');
+            container.innerHTML = categoriasAtivas.map(c => `
+                <div class="tag-categoria">
+                    <span style="color:var(--roxo-neon);">#</span> ${c}
+                </div>
+            `).join('');
+        }
+
+        // --- MOTOR DE NAVEGAÇÃO E FILTROS (ESTILO POWER BI) ---
+        function navegarAba(idAba, elementoBotao) {
+            document.querySelectorAll('.aba-conteudo').forEach(aba => aba.classList.remove('ativa'));
+            document.querySelectorAll('.item-navegacao').forEach(item => item.classList.remove('ativo'));
+            
+            document.getElementById(idAba).classList.add('ativa');
+            elementoBotao.classList.add('ativo');
+
+            if(idAba === 'visao-geral') {
+                filtroMesAtual = "Geral";
+                document.getElementById('titulo-dashboard').innerText = "Dashboard Consolidado";
+                processarDadosETelas();
+            }
+        }
+
+        function filtrarPorMes(mes, elementoBotao) {
+            // Garante que estamos na visualização do Dashboard Geral aplicando o filtro
+            document.querySelectorAll('.aba-conteudo').forEach(aba => aba.classList.remove('ativa'));
+            document.getElementById('visao-geral').classList.add('ativa');
+
+            document.querySelectorAll('.item-navegacao').forEach(item => item.classList.remove('ativo'));
+            elementoBotao.classList.add('ativo');
+
+            filtroMesAtual = mes;
+            document.getElementById('titulo-dashboard').innerText = `Dashboard Analítico: ${mes}`;
+            processarDadosETelas();
+        }
+
+        // --- CORE PROCESSAMENTO FINANCEIRO ---
+        function processarDadosETelas() {
+            // Aplicar Filtro Relacional
+            const transacoesFiltradas = transacoes.filter(t => filtroMesAtual === "Geral" || t.mes === filtroMesAtual);
+
+            // Cálculos Métricos
+            let totalEntradas = 0;
+            let totalSaidas = 0;
+
+            transacoesFiltradas.forEach(t => {
+                if(t.tipo === "Entrada") totalEntradas += t.valor;
+                else totalSaidas += t.valor;
+            });
+
+            let saldoLiquido = totalEntradas - totalSaidas;
+
+            // Atualização de UI Cards
+            document.getElementById('card-entradas').innerText = formatarMoeda(totalEntradas);
+            document.getElementById('card-saidas').innerText = formatarMoeda(totalSaidas);
+            
+            const cardSaldo = document.getElementById('card-saldo');
+            cardSaldo.innerText = formatarMoeda(saldoLiquido);
+            cardSaldo.style.color = saldoLiquido >= 0 ? 'var(--verde-esmeralda)' : 'var(--vermelho-neon)';
+
+            // Renderizar Tabela com animações controladas
+            const tabelaCorpo = document.getElementById('corpo-tabela-transacoes');
+            tabelaCorpo.innerHTML = '';
+            
+            transacoesFiltradas.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = 'animar-surgimento';
+                tr.innerHTML = `
+                    <td>${t.nome}</td>
+                    <td><span style="color:var(--texto-secundario); font-size:0.85rem;">${t.mes}</span></td>
+                    <td><span style="background:rgba(255,255,255,0.05); padding:4px 8px; border-radius:6px; font-size:0.8rem;">${t.categoria}</span></td>
+                    <td class="${t.tipo === 'Entrada' ? 'status-entrada' : 'status-saida'}">${t.tipo}</td>
+                    <td class="${t.tipo === 'Entrada' ? 'status-entrada' : 'status-saida'}">${formatarMoeda(t.valor)}</td>
+                `;
+                tabelaCorpo.appendChild(tr);
+            });
+
+            inicializarGraficoDoDashboard();
+        }
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // --- PROCESSAMENTO DE INPUTS / FORMULÁRIO ---
+        function salvarTransacao(e) {
+            e.preventDefault();
+
+            const novaTransacao = {
+                nome: document.getElementById('tx-nome').value,
+                valor: parseFloat(document.getElementById('tx-valor').value),
+                tipo: document.getElementById('tx-tipo').value,
+                mes: document.getElementById('tx-mes').value,
+                categoria: document.getElementById('tx-categoria').value
+            };
+
+            transacoes.push(novaTransacao);
+            
+            // Feedback visual e Reset
+            document.getElementById('form-transacao').reset();
+            atualizarSelectsFormulario(); // Preserva estados de listas
+            processarDadosETelas();
+        }
+
+        function adicionarNovaCategoria() {
+            const input = document.getElementById('nova-cat-nome');
+            const valor = input.value.trim();
+
+            if (valor && !categoriasAtivas.includes(valor)) {
+                categoriasAtivas.push(valor);
+                input.value = '';
+                atualizarSelectsFormulario();
+                renderizarListaCategoriasConfig();
+                alert(`Subpasta de categoria "${valor}" criada com sucesso!`);
+            }
+        }
+
+        // --- SISTEMA DE GRÁFICOS (POWER BI LAYOUT) ---
+        function inicializarGraficoDoDashboard() {
+            const ctx = document.getElementById('graficoMensal').getContext('2d');
+            
+            // Preparar dados para o gráfico baseado em meses
+            const datasetEntradas = mesesDoAno.map(mes => {
+                return transacoes.filter(t => t.mes === mes && t.tipo === "Entrada").reduce((acc, cur) => acc + cur.valor, 0);
+            });
+
+            const datasetSaidas = mesesDoAno.map(mes => {
+                return transacoes.filter(t => t.mes === mes && t.tipo === "Saída").reduce((acc, cur) => acc + cur.valor, 0);
+            });
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: mesesDoAno,
+                    datasets: [
+                        {
+                            label: 'Entradas (R$)',
+                            data: datasetEntradas,
+                            backgroundColor: 'rgba(0, 230, 118, 0.65)',
+                            borderColor: varColor('--verde-esmeralda'),
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Saídas (R$)',
+                            data: datasetSaidas,
+                            backgroundColor: 'rgba(157, 78, 221, 0.65)',
+                            borderColor: varColor('--roxo-neon'),
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#f8f9fa', font: { family: 'Plus Jakarta Sans' } } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
+
+        // Auxiliar para ler variáveis CSS via JS
+        function varColor(name) {
+            return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        }
+    </script>
+</body>
+</html>
